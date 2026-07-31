@@ -1,0 +1,27 @@
+# CMake
+build/
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+Makefile
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+
+# Ninja
+.ninja_deps
+.ninja_log
+build.ninja
+
+# macOS
+.DS_Store
+
+# CubeMX temp files
+cube/.mxproject
+cube/*.bak
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo

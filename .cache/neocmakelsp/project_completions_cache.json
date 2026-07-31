@@ -1,0 +1,135 @@
+{
+  "date": "2026-08-01T00:07:43.348215+08:00",
+  "data": {
+    "/Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake": [
+      {
+        "label": "CMAKE_SYSTEM_NAME",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake"
+      },
+      {
+        "label": "CMAKE_SYSTEM_PROCESSOR",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake"
+      },
+      {
+        "label": "CMAKE_TRY_COMPILE_TARGET_TYPE",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake\n\nPrevent CMake from trying to compile a simple test program when configuring"
+      },
+      {
+        "label": "CMAKE_C_COMPILER",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake\n\nAssuming arm-none-eabi-gcc is in the PATH"
+      },
+      {
+        "label": "CMAKE_CXX_COMPILER",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake"
+      },
+      {
+        "label": "CMAKE_ASM_COMPILER",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake"
+      },
+      {
+        "label": "CMAKE_OBJCOPY",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake"
+      },
+      {
+        "label": "CMAKE_SIZE",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake"
+      },
+      {
+        "label": "COMMON_FLAGS",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake\n\nDefault flags for all builds (these will be augmented in CMakeLists.txt based on the MCU)"
+      },
+      {
+        "label": "CMAKE_C_FLAGS_INIT",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake"
+      },
+      {
+        "label": "CMAKE_CXX_FLAGS_INIT",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake"
+      },
+      {
+        "label": "CMAKE_ASM_FLAGS_INIT",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake"
+      },
+      {
+        "label": "CMAKE_EXE_LINKER_FLAGS_INIT",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/cmake/toolchain.cmake"
+      }
+    ],
+    "/Users/mjt/Desktop/workplace/stm32/base-stm32/CMakeLists.txt": [
+      {
+        "label": "MCU_FAMILY",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/CMakeLists.txt\n\nF103C8T6 falls under the STM32F103xB device line."
+      },
+      {
+        "label": "MCU_MACRO",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/CMakeLists.txt"
+      },
+      {
+        "label": "MCU_FLAGS",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/CMakeLists.txt\n\nARM Cortex-M3, thumb instructions, no FPU"
+      },
+      {
+        "label": "CMAKE_C_FLAGS",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/CMakeLists.txt\n\nAppend MCU flags to the flags initialized in toolchain.cmake"
+      },
+      {
+        "label": "CMAKE_CXX_FLAGS",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/CMakeLists.txt"
+      },
+      {
+        "label": "CMAKE_ASM_FLAGS",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/CMakeLists.txt"
+      },
+      {
+        "label": "LINKER_SCRIPT",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/CMakeLists.txt\n\n-------------------------------------------------------------"
+      },
+      {
+        "label": "CMAKE_EXE_LINKER_FLAGS",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /Users/mjt/Desktop/workplace/stm32/base-stm32/CMakeLists.txt"
+      }
+    ]
+  }
+}
