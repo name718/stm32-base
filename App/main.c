@@ -1,6 +1,7 @@
 #include "stm32f1xx.h"
 #include "uart.h"
 #include "debugger.h"
+#include "oled.h"
 #include <stdio.h>
 
 /**
@@ -66,10 +67,20 @@ int main(void) {
     // 3. 调试器初始化 (内部会自动初始化 UART)
     Debugger_Init();
 
+    // 4. OLED 初始化
+    OLED_Init();
+
     debug_println("========================================");
     debug_println("  STM32F103C8T6 纯寄存器基础工程启动!  ");
+    debug_println("  I2C 硬件 OLED 驱动已加载完成。");
     debug_println("========================================");
 
+    // 在 OLED 屏幕上打印初始文字
+    OLED_ShowString(0, 0, "STM32 Register");
+    OLED_ShowString(0, 2, "Hardware I2C");
+    OLED_ShowString(0, 4, "OLED Ready!");
+
+    int count = 0;
     while (1) {
         // 翻转 PC13
         if (GPIOC->ODR & (1 << 13)) {
@@ -78,7 +89,12 @@ int main(void) {
             GPIOC->BSRR = (1 << 13);
         }
         
-        debug_println("LED 状态已翻转...");
+        // OLED 动态刷新计数器 (这里把数字转成字符)
+        char buf[16];
+        sprintf(buf, "Count: %d", count++);
+        OLED_ShowString(0, 6, buf);
+
+        debug_println("LED 状态已翻转... Count: %d", count);
         Delay_ms(1000);
     }
 }
