@@ -1,79 +1,61 @@
-# STM32 裸机 CMake 项目开发指南 (STM32F103C8T6)
+# STM32F103C8T6 纯寄存器模块化基础工程
 
-这是一个专为 STM32 (基于 ARM Cortex-M3) 设计的现代化、**脱离 CubeMX** 的纯 Bare-Metal (裸机) 项目模板。通过直接集成 ST 官方 HAL 库，并结合 CMake 与 Ninja，为你提供极致干净、高效的开发体验，同时对 Zed, VS Code, CLion 等现代编辑器具备完美的语言服务器 (LSP) 跳转支持。
+这是一套专为追求极致执行效率和代码掌控力的开发者设计的 **Bare-Metal (裸机) 纯寄存器** 工程模板。完全摒弃了臃肿的 ST HAL 库，采用层次极其清晰的目录架构，是作为未来各类业务项目派生 (Fork) 的绝佳通用基础仓库。
 
----
+## 📁 极其优雅的目录架构
 
-## 📂 项目结构最佳实践
-
-本项目采用了业界公认的 C/C++ 嵌入式工程结构，彻底实现了“第三方驱动”与“业务逻辑”的物理隔离：
+本工程抛弃了全部源码混杂在一起的混乱设计，严格按照软件工程规范进行分层：
 
 ```text
-.
-├── CMakeLists.txt        # 核心 CMake 构建脚本 (已配置好 C8T6 编译宏及库链接)
-├── compile_commands.json # (自动生成) 编译数据库，用于 Zed / VS Code 完美解析头文件跳转
-├── cmake/
-│   └── toolchain.cmake   # ARM GCC 交叉编译工具链配置
-├── Drivers/              # (官方库隔离区) 存放 ST 官方 HAL 库和 CMSIS 内核文件，请勿随意修改！
-│   ├── CMSIS/            # ARM Cortex-M 核心头文件及 STM32F1 寄存器定义
-│   └── STM32_HAL_Driver/ # 官方 HAL 库源码
-├── include/              # (业务头文件区) 存放你自己写的 .h 文件及 hal_conf
-├── src/                  # (业务源码区) 存放 main.c, 中断处理逻辑及业务 .c 文件
-├── startup/              # GCC 汇编启动文件 (已内置 startup_stm32f103xb.s)
-├── linker/               # MCU 链接脚本 (已分配 64KB Flash, 20KB RAM)
-└── scripts/              # 自动化构建与烧录脚本
+├── App/          # 应用层 (主业务逻辑、main 函数)
+├── Common/       # 公共组件层 (包含带文件/行号扩展的 debug_println 日志组件)
+├── Driver/       # 底层驱动层 (完全基于寄存器封装的 UART、GPIO 等底层外设)
+├── Inf/          # 接口抽象层 (预留：在此添加如 LCD、ADS1115、W25Q32 等外设接口芯片驱动)
+├── Drivers/CMSIS/# CMSIS 核心库 (仅保留最核心的芯片寄存器映射头文件)
+├── startup/      # ARM 汇编启动文件
+├── linker/       # 链接脚本
+└── scripts/      # 自动化脚本 (编译、烧录、串口监听)
 ```
 
----
+## 🛠️ 开发环境与依赖
 
-## 🛠 开发环境准备 (macOS)
+本项目专为 Mac (及 Linux) 环境下的命令行/现代编辑器（如 Zed, VSCode）流派设计：
+* `arm-none-eabi-gcc`：ARM 交叉编译工具链
+* `cmake` & `ninja`：现代构建系统
+* `stlink`：烧录与调试工具 (`brew install stlink`)
+* `tio`：现代化的串口监听工具 (`brew install tio`)
 
-在第一次开发前，请确保你已经安装了必要的交叉编译工具链和烧录软件：
+## 🚀 编译与烧录
 
-```bash
-# 安装 CMake 构建系统、Ninja 极速编译器以及 ST-Link 烧录工具
-brew install cmake ninja stlink openocd
+所有的高频操作都已经为你封装成了傻瓜式的 Shell 脚本，存放在 `scripts/` 目录下。
 
-# 安装 ARM Cortex-M 裸机交叉编译器 (arm-none-eabi-gcc)
-brew install --cask gcc-arm-embedded
-```
-
-*(注意：如果你在 Zed 编辑器中发现 `<stdint.h>` 等标准库标红，可以在 Zed 的 `settings.json` 中配置 clangd 增加参数：`"--query-driver=**/*arm-none-eabi*"`)*
-
----
-
-## 👨‍💻 日常开发工作流 (三步走)
-
-### 第一步：编写代码 ✍️
-所有的业务逻辑都应该写在 `src/` 和 `include/` 目录下。
-> **Tips:** 我们的 CMakeLists 配置了 `file(GLOB_RECURSE ...)` 自动扫描。这意味着你在 `src/` 里新建任何 `.c` 文件，都不需要手动修改 CMake 配置，系统会自动识别并参与编译！
-
-### 第二步：一键极速编译 🔨
-在终端（或编辑器自带的 Terminal）中，确保在项目根目录，运行：
+### 1. 编译代码
 ```bash
 ./scripts/build.sh
 ```
-脚本会自动调用 CMake 和 Ninja 开启多核极速编译。编译成功后，终端会打印出 RAM 和 FLASH 的内存占用情况。你的固件会被输出到自动生成的 `build/` 文件夹下（例如 `stm32_base_project.bin`）。
+> **纯寄存器的威力**：由于没有任何 HAL 库的拖累，编译会在 0.1 秒内完成，且最终的 Flash 占用被极致压缩至不到 4KB！
 
-### 第三步：硬件接线与一键烧录 ⚡️
-准备一个 **ST-Link V2** 烧录器，采用 **SWD 接口** 与你的 STM32F103C8T6 核心板连接。接线标准如下（只需要 4 根线）：
-
-| ST-Link 引脚 | STM32 核心板引脚 |
-| :--- | :--- |
-| **3.3V** | **3.3V** (千万别接 5V，以免烧毁芯片) |
-| **GND** | **GND** |
-| **SWDIO** | **DIO** (或 SWDIO) |
-| **SWCLK** | **CLK** (或 SWCLK) |
-
-将 ST-Link 插入 Mac 的 USB 接口后，运行烧录脚本：
+### 2. 烧录固件
+用四根杜邦线 (3.3V, GND, SWDIO, SWCLK) 连接 ST-Link 与开发板，然后运行：
 ```bash
 ./scripts/flash.sh
 ```
-该脚本会自动调用 `st-flash`，擦除旧程序，并将你刚刚编译好的固件刷写到起始地址 `0x08000000` 并自动复位运行。
+> **⚠️ 常见避坑指南**：如果你看到 `Failed to enter SWD mode`，通常是因为芯片内上一次错误的代码锁死了引脚。**解决绝招**：按住板子上的 `RESET` 键不放，敲下回车运行命令，在命令开始执行的瞬间松开 `RESET` 键。
 
----
+## 📡 串口调试 (CH340)
 
-## 📝 进阶说明
+我们在代码中巧妙地重写了 `_write`，使得你可以直接在代码中通过 `debug_println("变量值：%d", val);` 直接往电脑打印日志，并且自带**纯净文件名和行号**追踪。
 
-- **更改项目名称**：如果你想修改输出的固件名字，请去 `CMakeLists.txt` 的第一行修改 `project(xxx)`，并同步修改 `scripts/flash.sh` 中的 `TARGET_NAME` 变量。
-- **引入第三方库**：如果要引入 FreeRTOS 或者屏幕驱动，建议在根目录新建 `Middlewares/` 或 `components/` 文件夹，并在 `CMakeLists.txt` 中通过 `include_directories` 和 `file(GLOB ...)` 将它们包含进来。
+### 1. 硬件接线 (CH340 模块)
+请拔掉 CH340 上的 3.3V/5V 供电线（ST-Link 已经供电了，防止烧毁！），只接 3 根线：
+* **GND**  ->  核心板 **GND**
+* **RXD**  ->  核心板 **PA9** (TX)
+* **TXD**  ->  核心板 **PA10** (RX)
+
+### 2. 查看日志
+不需要你去手敲一长串命令，直接运行为你准备好的监听脚本：
+```bash
+./scripts/monitor.sh
+```
+该脚本会自动扫描 Mac 上的 `/dev/cu.usbserial-*` 并以 **115200** 波特率连接。
+> **退出监听方式**：依次按下 `Ctrl + T`，松开后再按 `q`。
