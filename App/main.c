@@ -57,6 +57,45 @@ void Delay_ms(uint32_t ms) {
     }
 }
 
+// 串口接收缓冲区
+#define RX_BUF_SIZE 128 // 加大缓冲区，支持长句子
+char rx_buffer[RX_BUF_SIZE];
+uint8_t rx_index = 0;
+
+/**
+ * @brief USART1 硬件中断服务函数 (支持接收完整字符串)
+ */
+void USART1_IRQHandler(void) {
+    if (USART1->SR & USART_SR_RXNE) {
+        char c = (char)(USART1->DR & 0xFF);
+        
+        // 当收到回车键 (\r 或 \n) 时，代表一句话发送完毕
+        if (c == '\r' || c == '\n') {
+            if (rx_index > 0) { 
+                rx_buffer[rx_index] = '\0'; 
+                
+                // 1. 发给电脑终端确认
+                debug_println("\r\n👉 收到: %s", rx_buffer);
+                
+                // 2. 【核心修改】彻底清空 OLED，然后从最左上角 (0,0) 开始只显示这句话
+                OLED_Clear();
+                OLED_ShowString(0, 0, rx_buffer);          
+                
+                // 3. 复位索引
+                rx_index = 0;
+            }
+        } 
+        // 支持一点简单的退格 (BackSpace/Delete) 保护
+        else if (c == '\b' || c == 0x7F) {
+            if (rx_index > 0) rx_index--;
+        }
+        // 普通可见字符存入
+        else if (rx_index < RX_BUF_SIZE - 1) {
+            rx_buffer[rx_index++] = c;
+        }
+    }
+}
+
 int main(void) {
     // 1. 初始化时钟
     SystemClock_Config();
@@ -64,37 +103,27 @@ int main(void) {
     // 2. 初始化 LED
     LED_Init();
     
-    // 3. 调试器初始化 (内部会自动初始化 UART)
+    // 3. 调试器初始化
     Debugger_Init();
 
     // 4. OLED 初始化
     OLED_Init();
 
     debug_println("========================================");
-    debug_println("  STM32F103C8T6 纯寄存器基础工程启动!  ");
-    debug_println("  I2C 硬件 OLED 驱动已加载完成。");
+    debug_println("  系统就绪！现在请在终端输入任意字符");
+    debug_println("  按下回车后，OLED 将清空并只显示你的话");
     debug_println("========================================");
 
-    // 在 OLED 屏幕上打印初始文字
-    OLED_ShowString(0, 0, "STM32 Register");
-    OLED_ShowString(0, 2, "Hardware I2C");
-    OLED_ShowString(0, 4, "OLED Ready!");
-
-    int count = 0;
     while (1) {
-        // 翻转 PC13
+        // 仅仅翻转 LED 证明单片机没死机
         if (GPIOC->ODR & (1 << 13)) {
             GPIOC->BRR = (1 << 13);
         } else {
             GPIOC->BSRR = (1 << 13);
         }
         
-        // OLED 动态刷新计数器 (这里把数字转成字符)
-        char buf[16];
-        sprintf(buf, "Count: %d", count++);
-        OLED_ShowString(0, 6, buf);
-
-        debug_println("LED 状态已翻转... Count: %d", count);
+        // 【核心修改】去掉了 while 里每秒狂刷的 debug_println 和 OLED 计时器
+        // 这样电脑终端干干净净，再也不会打断你的键盘输入了！
         Delay_ms(1000);
     }
 }

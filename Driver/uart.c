@@ -22,6 +22,11 @@ void UART_Init(uint32_t baudrate) {
 
     // 4. 启用 USART1 发送(TE), 接收(RE) 和串口本身(UE)
     USART1->CR1 = USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
+
+    // 5. 开启接收缓冲区非空中断 (RXNEIE)
+    USART1->CR1 |= USART_CR1_RXNEIE;
+    // 在 NVIC (嵌套向量中断控制器) 中使能 USART1 中断，这样收到数据就会打断主循环
+    NVIC_EnableIRQ(USART1_IRQn);
 }
 
 /**
