@@ -123,20 +123,23 @@ int main(void) {
     debug_println("如果成功，说明单片机已经接入局域网！");
 
     // OLED 上也展示一下 IP，方便脱机查看
-    OLED_ShowString(0, 0, "W5500 Ethernet");
-    OLED_ShowString(0, 2, "IP:192.168.1.222");
-    OLED_ShowString(0, 4, "Try Ping me!");
+    OLED_ShowString(0, 0, "HTTP Web Server");
+    OLED_ShowString(0, 2, "192.168.1.222");
+    OLED_ShowString(0, 4, "Port: 80");
 
     while (1) {
-        // 仅仅翻转 LED 证明单片机没死机
-        if (GPIOC->ODR & (1 << 13)) {
-            GPIOC->BRR = (1 << 13);
-        } else {
-            GPIOC->BSRR = (1 << 13);
-        }
+        // 轮询 TCP Server 的底层状态机，它会全速运行处理网络包！
+        W5500_RunTCPServer();
         
-        // 【核心修改】去掉了 while 里每秒狂刷的 debug_println 和 OLED 计时器
-        // 这样电脑终端干干净净，再也不会打断你的键盘输入了！
-        Delay_ms(1000);
+        // 降低 LED 翻转频率，不要写死等待，防止阻塞网络
+        static uint32_t timer = 0;
+        if (timer++ > 800000) {
+            if (GPIOC->ODR & (1 << 13)) {
+                GPIOC->BRR = (1 << 13);
+            } else {
+                GPIOC->BSRR = (1 << 13);
+            }
+            timer = 0;
+        }
     }
 }

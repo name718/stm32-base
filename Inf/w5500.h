@@ -10,4 +10,7 @@ void W5500_Init(void);
 // 调试用：读取并打印当前芯片里配置的 IP 信息
 void W5500_PrintNetworkInfo(void);
 
+// 核心：运行 TCP Server，需在主循环中不断轮询调用
+void W5500_RunTCPServer(void);
+
 #endif /* __W5500_H */
