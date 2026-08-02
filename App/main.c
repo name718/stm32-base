@@ -2,6 +2,7 @@
 #include "uart.h"
 #include "debugger.h"
 #include "oled.h"
+#include "w5500.h"
 #include <stdio.h>
 
 /**
@@ -77,7 +78,7 @@ void USART1_IRQHandler(void) {
                 // 1. 发给电脑终端确认
                 debug_println("\r\n👉 收到: %s", rx_buffer);
                 
-                // 2. 【核心修改】彻底清空 OLED，然后从最左上角 (0,0) 开始只显示这句话
+                // 2. 彻底清空 OLED，然后从最左上角 (0,0) 开始只显示这句话
                 OLED_Clear();
                 OLED_ShowString(0, 0, rx_buffer);          
                 
@@ -85,7 +86,7 @@ void USART1_IRQHandler(void) {
                 rx_index = 0;
             }
         } 
-        // 支持一点简单的退格 (BackSpace/Delete) 保护
+        // 支持一点简单的退格保护
         else if (c == '\b' || c == 0x7F) {
             if (rx_index > 0) rx_index--;
         }
@@ -108,11 +109,23 @@ int main(void) {
 
     // 4. OLED 初始化
     OLED_Init();
+    
+    // 5. W5500 以太网初始化
+    W5500_Init();
 
     debug_println("========================================");
-    debug_println("  系统就绪！现在请在终端输入任意字符");
-    debug_println("  按下回车后，OLED 将清空并只显示你的话");
+    debug_println("  系统就绪！W5500 初始化完成！");
+    debug_println("  从硬件读取的网络配置如下：");
+    W5500_PrintNetworkInfo();
     debug_println("========================================");
+    debug_println("现在你可以在 Mac 终端里尝试运行:");
+    debug_println("  ping 192.168.1.222");
+    debug_println("如果成功，说明单片机已经接入局域网！");
+
+    // OLED 上也展示一下 IP，方便脱机查看
+    OLED_ShowString(0, 0, "W5500 Ethernet");
+    OLED_ShowString(0, 2, "IP:192.168.1.222");
+    OLED_ShowString(0, 4, "Try Ping me!");
 
     while (1) {
         // 仅仅翻转 LED 证明单片机没死机
