@@ -16,33 +16,30 @@ set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS_INIT} ${MCU_FLAGS}")
 # -------------------------------------------------------------
 # Linker Script
 # -------------------------------------------------------------
-set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/linker/STM32F103C8TX_FLASH.ld)
+set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/startup/STM32F103C8TX_FLASH.ld)
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS_INIT} ${MCU_FLAGS} -Wl,--print-memory-usage -T ${LINKER_SCRIPT} --specs=nano.specs --specs=nosys.specs")
 
 # -------------------------------------------------------------
 # Include Directories & Sources (Fully Modular)
 # -------------------------------------------------------------
 include_directories(
-    App
-    Common
-    Driver
-    Inf
+    src/app
+    src/middleware/log
+    src/driver/hal
+    src/driver/platform/stm32f1
 )
 
-file(GLOB_RECURSE USER_SOURCES 
-    "App/*.c" 
-    "App/*.cpp" 
-    "Common/*.c" 
-    "Driver/*.c" 
-    "Inf/*.c"
+file(GLOB_RECURSE USER_SOURCES CONFIGURE_DEPENDS
+    "src/*.c"
+    "src/*.cpp"
 )
 
 # -------------------------------------------------------------
 # CMSIS Only (NO HAL LIBRARY)
 # -------------------------------------------------------------
 include_directories(
-    Drivers/CMSIS/Device/ST/${MCU_FAMILY}/Include
-    Drivers/CMSIS/Include
+    lib/cmsis/Device/ST/${MCU_FAMILY}/Include
+    lib/cmsis/Include
 )
 
 # Find startup script (Assembly)

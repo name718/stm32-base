@@ -4,10 +4,14 @@ set -e
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${PROJECT_DIR}"
 
-echo "Cleaning up old structure..."
-rm -rf src include hardware
-
-echo "Creating new modular structure..."
-mkdir -p App Common Driver Inf
+echo "Creating project structure..."
+mkdir -p \
+    src/app \
+    src/middleware/log \
+    src/driver/hal \
+    src/driver/platform/stm32f1 \
+    lib \
+    docs/drivers \
+    startup
 
 echo "Structure created!"

@@ -1,5 +1,6 @@
 # CMake
 build/
+.cache/
 CMakeCache.txt
 CMakeFiles/
 CMakeScripts/

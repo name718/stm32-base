@@ -40,7 +40,7 @@ MISO (从机输出, 发给 STM32)
 
 ---
 
-## 2. 我们的代码是怎么写的？ (`Driver/spi.c`)
+## 2. 我们的代码是怎么写的？ (`src/driver/platform/stm32f1/spi.c`)
 
 ### 步骤一：配置引脚模式 (强推挽)
 ```c
